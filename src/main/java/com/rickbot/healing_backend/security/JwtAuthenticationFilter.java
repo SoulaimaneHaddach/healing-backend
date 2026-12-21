@@ -1,6 +1,5 @@
 package com.rickbot.healing_backend.security;
 
-
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -39,7 +38,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 userDetails = (org.springframework.security.core.userdetails.UserDetails) doctorDetailsService.loadUserByUsername(email);
             } catch (org.springframework.security.core.userdetails.UsernameNotFoundException ex) {
-                // Not a doctor — try loading admin from DB
+                // not a doctor, try an admin account
                 var adminOpt = adminRepository.findByEmail(email);
                 if (adminOpt.isPresent()) {
                     var a = adminOpt.get();
@@ -57,21 +56,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                 .build();
                     }
                 } else {
-                    // fallback: check token roles and create minimal admin principal if token contains admin role
-                        var roles = jwtUtil.getRolesFromToken(token);
-                        boolean hasAdmin = roles.stream().anyMatch(r -> r != null && (r.equalsIgnoreCase("ROLE_ADMIN") || r.equalsIgnoreCase("ADMIN")));
-                        if (hasAdmin) {
-                            // normalize authorities: ensure Spring-style ROLE_ prefix
-                            var auths = roles.stream()
-                                    .filter(r -> r != null)
-                                    .map(r -> r.startsWith("ROLE_") ? r : "ROLE_" + r)
-                                    .map(org.springframework.security.core.authority.SimpleGrantedAuthority::new)
-                                    .toList();
-                            userDetails = org.springframework.security.core.userdetails.User.withUsername(email)
-                                    .password("")
-                                    .authorities(auths)
-                                    .build();
-                        }
+                    // no admin in the DB: trust the admin role carried by the token
+                    var roles = jwtUtil.getRolesFromToken(token);
+                    boolean hasAdmin = roles.stream().anyMatch(r -> r != null && (r.equalsIgnoreCase("ROLE_ADMIN") || r.equalsIgnoreCase("ADMIN")));
+                    if (hasAdmin) {
+                        var auths = roles.stream()
+                                .filter(r -> r != null)
+                                .map(r -> r.startsWith("ROLE_") ? r : "ROLE_" + r)
+                                .map(org.springframework.security.core.authority.SimpleGrantedAuthority::new)
+                                .toList();
+                        userDetails = org.springframework.security.core.userdetails.User.withUsername(email)
+                                .password("")
+                                .authorities(auths)
+                                .build();
+                    }
                 }
             }
 
@@ -86,4 +84,3 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 }
-

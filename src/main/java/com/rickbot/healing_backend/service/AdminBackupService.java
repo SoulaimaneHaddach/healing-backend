@@ -32,7 +32,6 @@ public class AdminBackupService {
         String name = "backup-" + ts + ".zip";
         Path out = backupsDir.resolve(name);
 
-        // Directories to include
         Path[] includes = new Path[] { Paths.get("data"), Paths.get("logs"), Paths.get("target" ) };
 
         try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(out.toFile()))) {
@@ -56,11 +55,10 @@ public class AdminBackupService {
             File dir = backupsDir.toFile();
             File[] files = dir.listFiles((d, n) -> n.endsWith(".zip"));
             if (files == null || files.length == 0) throw new RuntimeException("No backup files available");
-            // find latest by lastModified
             File latest = files[0];
             for (File f : files) if (f.lastModified() > latest.lastModified()) latest = f;
 
-            // unzip latest into application root (overwrite)
+            // overwrites files in the working directory
             unzip(latest.toPath(), Paths.get("."));
 
             Map<String,Object> res = new HashMap<>();
@@ -72,7 +70,7 @@ public class AdminBackupService {
     }
 
     public Map<String, Object> restoreFromUpload(java.util.zip.ZipInputStream zis) throws IOException {
-        // Extract stream into project root
+        // overwrites files in the working directory
         Path targetDir = Paths.get(".");
         java.util.zip.ZipEntry entry;
         while ((entry = zis.getNextEntry()) != null) {
@@ -104,7 +102,7 @@ public class AdminBackupService {
             while ((entry = zis.getNextEntry()) != null) {
                 Path outPath = targetDir.resolve(entry.getName()).normalize();
                 if (!outPath.startsWith(targetDir.toAbsolutePath())) {
-                    // security: skip entries that would extract outside target
+                    // skip entries that would escape the target dir (zip slip)
                     zis.closeEntry();
                     continue;
                 }
@@ -144,5 +142,4 @@ public class AdminBackupService {
             }
         }
     }
-
 }

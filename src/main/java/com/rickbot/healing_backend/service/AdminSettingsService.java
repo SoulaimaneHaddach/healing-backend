@@ -31,7 +31,6 @@ public class AdminSettingsService {
                 Map<String, Object> loaded = MAPPER.readValue(SETTINGS_PATH.toFile(), new TypeReference<Map<String, Object>>() {});
                 if (loaded != null) settings.putAll(loaded);
             } else {
-                // defaults
                 settings.put("maintenanceMode", false);
                 settings.put("emailFrom", "no-reply@example.com");
                 settings.put("theme", "default");

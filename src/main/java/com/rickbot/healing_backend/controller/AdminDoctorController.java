@@ -32,7 +32,6 @@ public class AdminDoctorController {
 
     private final DoctorService doctorService;
 
-    // Only admins
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<?> create(@Valid @RequestBody AdminDoctorRequest req) {
@@ -118,7 +117,6 @@ public class AdminDoctorController {
             dto.setSpecialization(req.getSpecialty());
             dto.setPhoneNumber(req.getPhone());
             dto.setAbout(req.getBio());
-            // If admin provided a password, include it so update can encode and persist
             if (req.getPassword() != null && !req.getPassword().isEmpty()) {
                 dto.setPassword(req.getPassword());
             }

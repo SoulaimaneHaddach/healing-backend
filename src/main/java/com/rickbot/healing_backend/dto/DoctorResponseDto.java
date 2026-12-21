@@ -1,10 +1,8 @@
 package com.rickbot.healing_backend.dto;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.UUID;
 import java.util.List;
-
+import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.rickbot.healing_backend.entity.Location;
@@ -19,10 +17,10 @@ import lombok.NoArgsConstructor;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class DoctorResponseDto {
     private UUID id;
-    private String email ;
-    private String name ;
-    private String specialization ;
-    private String phoneNumber ;
+    private String email;
+    private String name;
+    private String specialization;
+    private String phoneNumber;
     private Location location;
     private String about = "";
     private List<WorkingHours> hours = new ArrayList<>();

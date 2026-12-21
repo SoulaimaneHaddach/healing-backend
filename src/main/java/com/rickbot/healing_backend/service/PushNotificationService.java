@@ -1,6 +1,5 @@
 package com.rickbot.healing_backend.service;
 
-
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -80,7 +79,7 @@ public class PushNotificationService {
                         String err = resp.getException() != null ? resp.getException().getMessage() : "unknown";
                         String badToken = tokenStrings.get(i);
                         log.warn("Failed to send push to token {}: {}", badToken, err);
-                        // Optionally remove tokens that are not registered anymore
+                        // drop tokens FCM says are no longer registered
                         if (err != null && err.contains("registration-token-not-registered")) {
                             deviceTokenRepository.findByToken(badToken).ifPresent(t -> {
                                 deviceTokenRepository.delete(t);

@@ -5,9 +5,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -33,7 +30,7 @@ public class BookingServiceTest {
     private BookingNotificationController notificationController;
 
     @Mock
-    private BookMapper bookMapper;  // << FIXED
+    private BookMapper bookMapper;
 
     @InjectMocks
     private BookingService bookingService;

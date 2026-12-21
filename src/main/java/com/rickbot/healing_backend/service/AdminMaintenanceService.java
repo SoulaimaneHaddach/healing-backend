@@ -39,7 +39,6 @@ public class AdminMaintenanceService {
 
     public Map<String, Object> cleanTemp() {
         List<String> deleted = new ArrayList<>();
-        // candidates: data/tmp, tmp
         List<Path> candidates = new ArrayList<>();
         candidates.add(Paths.get("data", "tmp"));
         candidates.add(Paths.get("tmp"));
@@ -81,20 +80,18 @@ public class AdminMaintenanceService {
     }
 
     public Map<String, Object> restart() {
-        // persist maintenance flag so external process managers or monitors can notice
         settingsService.updateSettings(Map.of("maintenanceMode", true));
 
-        // schedule shutdown in background to allow the HTTP response to return
+        // exit on a background thread so the HTTP response can still be sent
         new Thread(() -> {
             try {
                 Thread.sleep(1000L);
             } catch (InterruptedException ignored) {
             }
-            // Exiting the JVM; rely on process manager to restart the application.
+            // relies on the process manager (Docker/Render) to start the app again
             System.exit(0);
         }, "admin-restart-thread").start();
 
         return Map.of("restarting", true, "message", "Application will exit shortly (1s). Ensure a process manager restarts it.");
     }
 }
-

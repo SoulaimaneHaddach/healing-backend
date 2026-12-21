@@ -23,8 +23,6 @@ public class ControllersMappingTest {
     @Autowired
     ApplicationContext context;
 
-    
-
     @Test
     void allControllersHaveAtLeastOneRequestMapping() {
         Map<String, Object> rest = context.getBeansWithAnnotation(RestController.class);

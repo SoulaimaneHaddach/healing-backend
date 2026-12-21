@@ -39,7 +39,7 @@ public class AdminLogsService {
 
             var files = Files.list(logsDir).filter(Files::isRegularFile).collect(Collectors.toList());
 
-            // sort files by last modified desc so newest logs appear first
+            // newest files first
             files.sort(Comparator.comparingLong(p -> -p.toFile().lastModified()));
 
             for (Path f : files) {
@@ -54,7 +54,6 @@ public class AdminLogsService {
                     else e.time = "";
                     Matcher m = levelPattern.matcher(line);
                     if (m.find()) e.level = m.group(1).toUpperCase(); else e.level = "INFO";
-                    // message: everything after the level if present
                     int idx = line.indexOf(e.level);
                     if (idx >= 0) {
                         int after = idx + e.level.length();
@@ -66,7 +65,6 @@ public class AdminLogsService {
                 }
             }
 
-            // apply filters
             List<LogEntry> filtered = all.stream().filter(le -> {
                 if (levelFilter != null && !levelFilter.isBlank()) {
                     if (!le.level.equalsIgnoreCase(levelFilter)) return false;

@@ -34,7 +34,6 @@ public class CacheConfig {
         caches.add(new CaffeineCache("doctorsCache", doctorsBuilder.build()));
         caches.add(new CaffeineCache("defaultCache", defaultBuilder.build()));
 
-
         manager.setCaches(caches);
         return manager;
     }

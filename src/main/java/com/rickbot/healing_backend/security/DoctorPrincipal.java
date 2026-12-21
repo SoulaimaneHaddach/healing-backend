@@ -2,6 +2,7 @@ package com.rickbot.healing_backend.security;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -9,11 +10,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import com.rickbot.healing_backend.entity.Doctor;
 
-import java.util.UUID;
+public class DoctorPrincipal implements UserDetails {
 
-public class DoctorPrincipal implements UserDetails{
-
-   private final Doctor doctor;
+    private final Doctor doctor;
 
     public DoctorPrincipal(Doctor doctor) {
         this.doctor = doctor;
@@ -31,11 +30,9 @@ public class DoctorPrincipal implements UserDetails{
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // Assign ROLE_DOCTOR so JWT includes role and Spring Security authorizes properly
         return List.of(new SimpleGrantedAuthority("ROLE_DOCTOR"));
     }
 
-    // ✅ For MVP, we assume account is always valid
     @Override
     public boolean isAccountNonExpired() {
         return true;
@@ -53,9 +50,8 @@ public class DoctorPrincipal implements UserDetails{
 
     @Override
     public boolean isEnabled() {
-        // Only allow login when doctor status is 'active'
         String status = doctor.getStatus();
-        if (status == null) return true; // default to enabled if status not set
+        if (status == null) return true;
         return "active".equalsIgnoreCase(status);
     }
 
@@ -66,5 +62,4 @@ public class DoctorPrincipal implements UserDetails{
     public UUID getId() {
         return doctor.getId();
     }
-    
 }

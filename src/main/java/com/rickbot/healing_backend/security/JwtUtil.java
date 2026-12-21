@@ -16,14 +16,12 @@ import org.springframework.beans.factory.annotation.Value;
 @Component
 public class JwtUtil {
 
-    private final String jwtSecret;
     private final long jwtExpirationMs;
     private final Key signingKey;
 
     public JwtUtil(
             @Value("${app.jwt.secret}") String jwtSecret,
             @Value("${app.jwt.expiration}") long jwtExpirationMs) {
-        this.jwtSecret = jwtSecret;
         this.jwtExpirationMs = jwtExpirationMs;
         this.signingKey = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
     }
@@ -64,7 +62,6 @@ public class JwtUtil {
                 return (java.util.List<String>) roles;
             }
         } catch (JwtException | IllegalArgumentException ex) {
-            // ignore and return empty list
         }
         return java.util.List.of();
     }
@@ -78,7 +75,6 @@ public class JwtUtil {
                 return (java.util.List<String>) perms;
             }
         } catch (JwtException | IllegalArgumentException ex) {
-            // ignore and return empty list
         }
         return java.util.List.of();
     }
@@ -111,11 +107,9 @@ public class JwtUtil {
             Jwts.parserBuilder().setSigningKey(signingKey).build().parseClaimsJws(token);
             return true;
         } catch (JwtException | IllegalArgumentException ex) {
-            // log if you want
             return false;
         }
     }
 
     public long getJwtExpirationMs() { return jwtExpirationMs; }
 }
-

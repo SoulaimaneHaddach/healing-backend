@@ -27,7 +27,6 @@ public class BookingController {
 
     private final BookingService bookingService;
 
-    // GET /api/doctors/{doctorId}/bookings
     @GetMapping("/doctors/{doctorId}/bookings")
     public List<Book> getBookings(@PathVariable UUID doctorId,
                                   @RequestParam(required = false, defaultValue = "1") int page,
@@ -35,18 +34,13 @@ public class BookingController {
         return bookingService.getBookingsbyDoctorId(doctorId, page, limit);
     }
 
-    // POST /api/doctors/{doctorId}/bookings
-    
-
     @PostMapping("/doctors/{doctorId}/bookings")
     public ResponseEntity<Book> createBooking(@PathVariable("doctorId") UUID doctorId,
                               @RequestBody BookingRequestDTO bookingRequest) {
-        
-        Book saved = bookingService.createBooking(doctorId,bookingRequest);
+        Book saved = bookingService.createBooking(doctorId, bookingRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
-    // PUT /api/bookings/{bookingId}/status?status=ACCEPTED
     @PutMapping("/bookings/{bookingId}/status")
     public Book updateBookingStatus(@PathVariable UUID bookingId,
                                     @RequestParam String status) {

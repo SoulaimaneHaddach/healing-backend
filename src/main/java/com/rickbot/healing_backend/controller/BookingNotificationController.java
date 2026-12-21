@@ -20,19 +20,17 @@ public class BookingNotificationController {
 
     public void sendNewBookingNotification(Book booking) {
         if (booking == null || booking.getDoctorId() == null) {
-            return; // Skip notification for invalid bookings
+            return;
         }
 
         String doctorId = booking.getDoctorId().toString();
 
-        // Send STOMP message to connected user
         messagingTemplate.convertAndSendToUser(
                 doctorId,
                 "/queue/bookings",
                 booking
         );
 
-        // Also send push notification via FCM
         try {
             Map<String, String> data = new HashMap<>();
             if (booking.getId() != null) data.put("bookingId", booking.getId().toString());
@@ -43,8 +41,7 @@ public class BookingNotificationController {
 
             pushNotificationService.sendNotification(booking.getDoctorId(), title, body, data);
         } catch (Exception e) {
-            // Ensure push failures don't impact booking flow
-            // Logging is done inside PushNotificationService
+            // a failed push must not break booking creation; PushNotificationService logs the error
         }
     }
 }

@@ -22,9 +22,9 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message, String code, Throwable ex) {
         if (ex != null) {
-            logger.error("❌ {}: {}", code, message, ex);
+            logger.error("{}: {}", code, message, ex);
         } else {
-            logger.warn("⚠ {}: {}", code, message);
+            logger.warn("{}: {}", code, message);
         }
         ErrorResponse body = new ErrorResponse(message, code, null);
         return ResponseEntity.status(status).body(body);
@@ -50,7 +50,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleAllExceptions(Exception ex, WebRequest request) {
-        // Fallback 500
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred. Please try again later.", "SERVER_ERROR", ex);
     }
 }

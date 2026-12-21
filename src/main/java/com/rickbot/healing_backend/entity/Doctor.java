@@ -20,16 +20,14 @@ public class Doctor extends BaseUserEntity {
     private String name;
     private String specialization;
     private String phoneNumber;
-    private Location location; // Assuming Location is an @Embeddable or entity
+    private Location location;
     private Double rating;
     private Integer reviewsCount;
     private String about;
 
-    // Admin status (pending/active/rejected)
+    // pending, active, inactive or rejected
     private String status = "pending";
-    // Number of bookings (cached)
     private Integer bookings = 0;
-    // Whether doctor has been verified by admin
     private boolean verified = false;
 
     @ElementCollection

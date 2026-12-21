@@ -10,7 +10,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -23,7 +22,6 @@ public class AdminService {
     private final PasswordEncoder passwordEncoder;
     private final DoctorRepo doctorRepo;
 
-    // --- Admin user management ---
     public AdminUserResponse create(AdminUserRequest req) {
         Admin a = new Admin();
         a.setEmail(req.getEmail());
@@ -33,10 +31,6 @@ public class AdminService {
         a.setEnabled(true);
         Admin saved = adminRepository.save(a);
         return toDto(saved);
-    }
-
-    public List<AdminUserResponse> list() {
-        return adminRepository.findAll().stream().map(this::toDto).collect(Collectors.toList());
     }
 
     public java.util.Map<String, Object> list(String q, int page, int size, String sortBy, String sortDir) {
@@ -123,7 +117,6 @@ public class AdminService {
         return r;
     }
 
-    // --- Doctor verification helpers ---
     public void verifyDoctor(UUID doctorId) {
         Doctor doctor = doctorRepo.findById(doctorId)
                 .orElseThrow(() -> new RuntimeException("Doctor not found with id: " + doctorId));

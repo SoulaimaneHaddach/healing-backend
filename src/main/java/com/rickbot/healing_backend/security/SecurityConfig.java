@@ -46,16 +46,14 @@ public class SecurityConfig {
                     "/swagger-ui.html",
                     "/ws/**",
                     "/api/admin/login").permitAll()
-                // bookings: allow anonymous create, protect read and status update
+                // bookings: anyone can create, reading and changing status needs a login
                 .requestMatchers(HttpMethod.POST, "/api/doctors/*/bookings").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/doctors/*/bookings").authenticated()
                 .requestMatchers(HttpMethod.PUT, "/api/bookings/*/status").authenticated()
-                // admin endpoints
                 .requestMatchers("/api/admin/specialties/ping").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                // Require authentication for the current user's profile endpoint
+                // must stay above the public GET /api/doctors/** rule
                 .requestMatchers(HttpMethod.GET, "/api/doctors/me").authenticated()
-                // public reads for other doctors endpoints (excluding the protected bookings path above)
                 .requestMatchers(HttpMethod.GET, "/api/doctors/**").permitAll()
                 .anyRequest().authenticated()
             )
@@ -69,7 +67,7 @@ public class SecurityConfig {
     public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {
         var cors = new org.springframework.web.cors.CorsConfiguration();
         cors.setAllowCredentials(true);
-        cors.setAllowedOriginPatterns(java.util.List.of("*")); // adjust for dev tunnel / LAN IP if needed
+        cors.setAllowedOriginPatterns(java.util.List.of("*"));
         cors.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"));
         cors.setAllowedHeaders(java.util.List.of("Authorization", "Content-Type", "Accept"));
 

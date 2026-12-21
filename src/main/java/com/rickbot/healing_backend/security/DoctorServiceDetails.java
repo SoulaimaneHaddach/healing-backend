@@ -10,10 +10,10 @@ import org.springframework.stereotype.Service;
 import com.rickbot.healing_backend.entity.Doctor;
 import com.rickbot.healing_backend.repository.DoctorRepo;
 
-import lombok.Data;
+import lombok.RequiredArgsConstructor;
 
 @Service
-@Data
+@RequiredArgsConstructor
 public class DoctorServiceDetails implements UserDetailsService {
     private final DoctorRepo doctorRepository;
 

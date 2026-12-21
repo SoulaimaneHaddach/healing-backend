@@ -20,7 +20,6 @@ public class AdminMessageService {
 
     public Map<String, Object> sendMessage(AdminMessageRequest req) {
         try {
-            // Ensure directory exists
             File dir = messagesFile.getParentFile();
             if (dir != null && !dir.exists()) dir.mkdirs();
 
@@ -35,7 +34,6 @@ public class AdminMessageService {
             record.put("channel", req.channel);
             record.put("meta", req.meta);
 
-            // Append JSON line
             try (FileWriter fw = new FileWriter(messagesFile, true)) {
                 fw.write(mapper.writeValueAsString(record));
                 fw.write(System.lineSeparator());

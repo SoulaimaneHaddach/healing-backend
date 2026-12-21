@@ -46,7 +46,6 @@ public class PermissionAspect {
             return pjp.proceed();
         }
 
-        // Not allowed
         return ResponseEntity.status(403).body(java.util.Map.of("message", "Forbidden"));
     }
 }

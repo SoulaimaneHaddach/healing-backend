@@ -32,7 +32,7 @@ public class BookingNotificationControllerTest {
     @BeforeEach
     void setUp() {
         doctorId = UUID.randomUUID();
-        
+
         booking = new Book();
         booking.setId(UUID.randomUUID());
         booking.setDoctorId(doctorId);
@@ -45,44 +45,35 @@ public class BookingNotificationControllerTest {
 
     @Test
     void sendNewBookingNotification_ShouldSendToCorrectDestination() {
-        // Arrange
         String expectedDestination = "/queue/bookings";
 
-        // Act
         notificationController.sendNewBookingNotification(booking);
 
-        // Assert & Verify
         verify(messagingTemplate).convertAndSendToUser(
-            eq(doctorId.toString()),    // verify correct doctor ID
-            eq(expectedDestination),    // verify correct destination
-            eq(booking)                 // verify correct payload
+            eq(doctorId.toString()),
+            eq(expectedDestination),
+            eq(booking)
         );
     }
 
     @Test
     void sendNewBookingNotification_WithNullBooking_ShouldHandleGracefully() {
-        // Arrange
         Book nullBooking = null;
 
-        // Act & Assert
         try {
             notificationController.sendNewBookingNotification(nullBooking);
         } catch (Exception e) {
-            // Test should fail if any exception is thrown
             throw new AssertionError("Should handle null booking gracefully", e);
         }
     }
 
     @Test
     void sendNewBookingNotification_ShouldFormatMessageCorrectly() {
-        // Arrange
         String expectedUserId = doctorId.toString();
         String expectedDestination = "/queue/bookings";
 
-        // Act
         notificationController.sendNewBookingNotification(booking);
 
-        // Verify that message is sent with correct format
         verify(messagingTemplate).convertAndSendToUser(
             eq(expectedUserId),
             eq(expectedDestination),

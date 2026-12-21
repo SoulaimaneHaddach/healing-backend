@@ -36,8 +36,6 @@ services:
         value: healing_backend
       - key: JWT_SECRET
         sync: false
-      - key: APP_NOTIFICATIONS_PUSH_ENABLED
-        value: "true"
       - key: MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE
         value: health,metrics,prometheus,info
       - key: MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED

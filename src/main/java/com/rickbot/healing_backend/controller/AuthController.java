@@ -21,8 +21,6 @@ public class AuthController {
 
     private final AuthService authService;
 
-    // POST /api/auth/register removed — registration is not supported by API
-
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody @Valid LoginRequestDTO req) {
         try {
@@ -36,5 +34,4 @@ public class AuthController {
                     .body(java.util.Map.of("message", ex.getMessage()));
         }
     }
-    // logout
 }

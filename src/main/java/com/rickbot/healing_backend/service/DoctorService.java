@@ -15,7 +15,6 @@ import com.rickbot.healing_backend.dto.*;
 import com.rickbot.healing_backend.entity.Doctor;
 import com.rickbot.healing_backend.mapper.DoctorMapper;
 import com.rickbot.healing_backend.repository.DoctorRepo;
-import com.rickbot.healing_backend.security.JwtUtil;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +26,6 @@ public class DoctorService {
     private final PasswordEncoder passwordEncoder;
     private final DoctorRepo doctorRepo;
     private final DoctorMapper doctorMapper;
-    private final JwtUtil jwtUtil;
 
     @Value("${app.doctors.max-results:1000}")
     private int maxDoctorResults;
@@ -52,7 +50,6 @@ public class DoctorService {
                     .stream().filter(d -> d.getLocation() != null).collect(Collectors.toList());
         }
 
-        // If specialization filter provided, apply case-insensitive match
         if (specialization != null && !specialization.isBlank()) {
             String specLower = specialization.trim().toLowerCase();
             doctors = doctors.stream()
@@ -61,28 +58,6 @@ public class DoctorService {
         }
 
         return doctors.stream().map(doctorMapper::toDto).collect(Collectors.toList());
-    }
-
-    public List<DoctorMapDto> findDoctorsForMap(Double latitude, Double longitude, Double radiusKm) {
-        if (latitude == null || longitude == null) throw new IllegalArgumentException("latitude and longitude required");
-
-        double radiusMeters = Math.min(50d, Math.max(1d, radiusKm != null ? radiusKm : 20d)) * 1000d;
-        List<Doctor> doctors;
-        try {
-            doctors = doctorRepo.findDoctorsWithinRadius(latitude, longitude, radiusMeters, PageRequest.of(0, Math.max(1, maxDoctorResults)));
-        } catch (Exception ex) {
-            log.warn("Radius native query failed, falling back to in-memory filter for map: {}", ex.getMessage());
-            doctors = doctorRepo.findAll(PageRequest.of(0, Math.max(1, maxDoctorResults)))
-                    .stream()
-                    .filter(d -> d.getLocation() != null)
-                    .filter(d -> distanceMeters(d.getLocation().getLatitude(), d.getLocation().getLongitude(), latitude, longitude) <= radiusMeters)
-                    .collect(Collectors.toList());
-        }
-
-        return doctors.stream()
-                .map(doctorMapper::toMapDto)
-                .sorted(Comparator.comparingDouble(d -> distanceMeters(d.getLocation().getLatitude(), d.getLocation().getLongitude(), latitude, longitude)))
-                .collect(Collectors.toList());
     }
 
     private double distanceMeters(double lat1, double lon1, double lat2, double lon2) {
@@ -103,11 +78,6 @@ public class DoctorService {
         if (dto.getPassword() != null && !dto.getPassword().isEmpty())
             doctor.setPassword(passwordEncoder.encode(dto.getPassword()));
         return doctorMapper.toDto(doctorRepo.save(doctor));
-    }
-
-    public boolean verifyJwtToken(String token) {
-        try { return jwtUtil.validateToken(token); }
-        catch (Exception e) { return false; }
     }
 
     public DoctorResponseDto updateDoctor(UUID id, DoctorRequestDto dto) {
@@ -232,7 +202,7 @@ public class DoctorService {
     }
 
     public List<Map<String,Object>> migratePlaintextPasswords() {
-        // Basic migration: if a doctor's password does not appear to be bcrypt (starts with $2), encode it.
+        // bcrypt hashes start with $2, anything else is treated as plaintext
         List<Map<String,Object>> results = new ArrayList<>();
         for (Doctor d : doctorRepo.findAll()) {
             Map<String,Object> item = new HashMap<>();

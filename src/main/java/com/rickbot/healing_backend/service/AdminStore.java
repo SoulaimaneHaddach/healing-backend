@@ -3,7 +3,6 @@ package com.rickbot.healing_backend.service;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -41,5 +40,4 @@ public class AdminStore {
 
     public long count() { return store.size(); }
 
-    public void clear() { store.clear(); }
 }

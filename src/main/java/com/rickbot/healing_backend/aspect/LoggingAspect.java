@@ -22,11 +22,10 @@ public class LoggingAspect {
         long start = System.currentTimeMillis();
         String className = joinPoint.getSignature().getDeclaringTypeName();
         String methodName = joinPoint.getSignature().getName();
-        
-        // Log request (➡️)
+
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
         if (logger.isDebugEnabled()) {
-            logger.debug("➡️  Request to {}.{}() - {} {} - params={}",
+            logger.debug("Request to {}.{}() - {} {} - params={}",
                 className,
                 methodName,
                 request.getMethod(),
@@ -34,7 +33,7 @@ public class LoggingAspect {
                 Arrays.toString(joinPoint.getArgs())
             );
         } else {
-            logger.info("➡️  Request to {}.{}() - {} {}",
+            logger.info("Request to {}.{}() - {} {}",
                 className,
                 methodName,
                 request.getMethod(),
@@ -43,31 +42,28 @@ public class LoggingAspect {
         }
 
         try {
-            // Execute the method
             Object result = joinPoint.proceed();
-            
-            // Log response (✅)
+
             long executionTime = System.currentTimeMillis() - start;
             if (logger.isDebugEnabled()) {
-                logger.debug("✅ Response from {}.{}() - took {}ms - response={}",
+                logger.debug("Response from {}.{}() - took {}ms - response={}",
                     className,
                     methodName,
                     executionTime,
                     result
                 );
             } else {
-                logger.info("✅ Response from {}.{}() - took {}ms",
+                logger.info("Response from {}.{}() - took {}ms",
                     className,
                     methodName,
                     executionTime
                 );
             }
-            
+
             return result;
         } catch (Exception e) {
-            // Log error (❌)
-            logger.error("❌ Exception in {}.{}() - {}", 
-                className, 
+            logger.error("Exception in {}.{}() - {}",
+                className,
                 methodName,
                 e.getMessage(),
                 e

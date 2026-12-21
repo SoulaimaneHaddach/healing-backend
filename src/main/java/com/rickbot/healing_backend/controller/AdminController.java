@@ -13,16 +13,14 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequiredArgsConstructor
 public class AdminController {
-    
+
     private final AdminService adminService;
 
-    // Endpoint to verify a doctor
     @PutMapping("/api/admin/verify")
     public void verifyDoctor(@RequestParam UUID doctorId) {
         adminService.verifyDoctor(doctorId);
     }
 
-    // Endpoint to unverify a doctor
     @PutMapping("/api/admin/unverify")
     public void unverifyDoctor(@RequestParam UUID doctorId) {
         adminService.unverifyDoctor(doctorId);

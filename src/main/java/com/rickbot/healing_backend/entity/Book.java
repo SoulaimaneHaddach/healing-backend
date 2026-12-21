@@ -5,7 +5,6 @@ import java.util.UUID;
 
 import org.hibernate.annotations.UuidGenerator;
 
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
@@ -28,5 +27,4 @@ public class Book {
     private LocalDateTime appointmentTime;
     private String notes;
     private String cancelReason;
-
 }

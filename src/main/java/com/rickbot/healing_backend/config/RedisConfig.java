@@ -2,6 +2,7 @@ package com.rickbot.healing_backend.config;
 
 import java.time.Duration;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.data.redis.RedisProperties;
 import org.springframework.cache.CacheManager;
@@ -11,6 +12,8 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
+import org.springframework.data.redis.connection.lettuce.LettuceClientConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
@@ -20,32 +23,26 @@ import org.springframework.data.redis.serializer.RedisSerializationContext;
 public class RedisConfig {
 
     @Bean
-        public RedisConnectionFactory redisConnectionFactory(RedisProperties props,
-                                                                                                                 @org.springframework.beans.factory.annotation.Value("${spring.redis.ssl:false}") boolean useSsl) {
-                // Use standalone config for Lettuce and support optional username/password
-                org.springframework.data.redis.connection.RedisStandaloneConfiguration cfg =
-                                new org.springframework.data.redis.connection.RedisStandaloneConfiguration();
-                cfg.setHostName(props.getHost());
-                Integer port = props.getPort();
-                cfg.setPort(port == null ? 6379 : port);
-                if (props.getPassword() != null && !props.getPassword().isEmpty()) {
-                        cfg.setPassword(props.getPassword());
-                }
-                if (props.getUsername() != null && !props.getUsername().isEmpty()) {
-                        cfg.setUsername(props.getUsername());
-                }
-
-                org.springframework.data.redis.connection.lettuce.LettuceClientConfiguration.LettuceClientConfigurationBuilder builder =
-                                org.springframework.data.redis.connection.lettuce.LettuceClientConfiguration.builder();
-
-                if (useSsl) {
-                        builder.useSsl();
-                }
-
-                org.springframework.data.redis.connection.lettuce.LettuceClientConfiguration clientConfig = builder.build();
-
-                return new LettuceConnectionFactory(cfg, clientConfig);
+    public RedisConnectionFactory redisConnectionFactory(RedisProperties props,
+                                                         @Value("${spring.redis.ssl:false}") boolean useSsl) {
+        RedisStandaloneConfiguration cfg = new RedisStandaloneConfiguration();
+        cfg.setHostName(props.getHost());
+        Integer port = props.getPort();
+        cfg.setPort(port == null ? 6379 : port);
+        if (props.getPassword() != null && !props.getPassword().isEmpty()) {
+            cfg.setPassword(props.getPassword());
         }
+        if (props.getUsername() != null && !props.getUsername().isEmpty()) {
+            cfg.setUsername(props.getUsername());
+        }
+
+        LettuceClientConfiguration.LettuceClientConfigurationBuilder builder = LettuceClientConfiguration.builder();
+        if (useSsl) {
+            builder.useSsl();
+        }
+
+        return new LettuceConnectionFactory(cfg, builder.build());
+    }
 
     @Bean
     @Primary

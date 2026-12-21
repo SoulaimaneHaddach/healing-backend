@@ -14,13 +14,11 @@ import java.util.Map;
 @RequestMapping("/api/admin/reports")
 public class AdminReportsController {
 
-    // Minimal stubs: frontend expects these endpoints. Implementations return empty data structures
-    // to avoid breaking the UI; real implementation can be added later.
+    // Placeholders: the admin frontend calls these, real report data is not implemented yet.
 
     @GetMapping("/bookings")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getBookingStats(@RequestParam(required = false) String from, @RequestParam(required = false) String to) {
-        // Return an empty list or simple structure that the frontend can handle.
         List<Object> empty = List.of();
         return ResponseEntity.ok(Map.of("data", empty));
     }

@@ -29,19 +29,17 @@ public class AdminStatsService {
     public Map<String, Object> getStats() {
         Map<String, Object> m = new HashMap<>();
 
-        // indicators — use specialty count as a proxy
+        // indicators: specialty count is used as a proxy
         long indicators = specialtyRepository.count();
         m.put("indicators", indicators);
 
-        // doctors count
         long doctors = doctorRepo.count();
         m.put("doctors", doctors);
 
-        // admins count
         long admins = adminRepository.count();
         m.put("admins", admins);
 
-        // patients — distinct emailUser in bookings
+        // patients: distinct email (or phone) across bookings
         List<com.rickbot.healing_backend.entity.Book> all = bookingRepo.findAll();
         Set<String> users = new HashSet<>();
         for (com.rickbot.healing_backend.entity.Book b : all) {
@@ -50,14 +48,13 @@ public class AdminStatsService {
         }
         m.put("patients", users.size());
 
-        // dailyAppointments — bookings for today
         LocalDate today = LocalDate.now();
         LocalDateTime start = LocalDateTime.of(today, LocalTime.MIDNIGHT);
         LocalDateTime end = LocalDateTime.of(today, LocalTime.of(23, 59, 59));
         long daily = bookingRepo.countByAppointmentTimeBetween(start, end);
         m.put("dailyAppointments", daily);
 
-        // favoriteUsers — top N frequent users (count of users with >1 bookings)
+        // favoriteUsers: patients with more than one booking
         Map<String, Integer> freq = new HashMap<>();
         for (com.rickbot.healing_backend.entity.Book b : all) {
             String key = (b.getEmailUser() != null && !b.getEmailUser().isBlank()) ? b.getEmailUser().toLowerCase() : b.getPhoneNumberUser();

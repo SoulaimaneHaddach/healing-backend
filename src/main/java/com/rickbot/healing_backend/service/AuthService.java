@@ -1,6 +1,5 @@
 package com.rickbot.healing_backend.service;
 
-
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -21,7 +20,6 @@ public class AuthService {
     private final JwtUtil jwtUtil;
 
     public AuthResponse login(LoginRequestDTO req) {
-        // authenticate (will call CustomDoctorDetailsService to load user)
         Authentication authentication = authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(req.getEmail(), req.getPassword())
         );
@@ -29,9 +27,6 @@ public class AuthService {
         DoctorPrincipal principal = (DoctorPrincipal) authentication.getPrincipal();
         String token = jwtUtil.generateToken(principal);
 
-        return new AuthResponse(token, "Bearer", jwtUtil.getJwtExpirationMs(), principal.getUsername(),principal.getId());
+        return new AuthResponse(token, "Bearer", jwtUtil.getJwtExpirationMs(), principal.getUsername(), principal.getId());
     }
 }
-
-
-
